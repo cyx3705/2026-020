@@ -39,7 +39,7 @@ public sealed class DivergenceReconcileContractTests : IDisposable
         // 变基：历史是一条线，没有合并提交；远端已经有本地提交。
         Assert.Equal("0", await GitOut(Project, "rev-list", "--count", "--merges", "HEAD"));
         Assert.Equal(await GitOut(Project, "rev-parse", "HEAD"),
-            await GitOut(Remote, "rev-parse", "refs/heads/main"));
+            await GitOut(Remote, "--git-dir", Remote, "rev-parse", "refs/heads/main"));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class DivergenceReconcileContractTests : IDisposable
         };
         var service = CreateService(advisor);
         var local = await GitOut(Project, "rev-parse", "HEAD");
-        var remote = await GitOut(Remote, "rev-parse", "refs/heads/main");
+        var remote = await GitOut(Remote, "--git-dir", Remote, "rev-parse", "refs/heads/main");
 
         var sync = await service.SyncAsync(Name);
 
@@ -87,7 +87,7 @@ public sealed class DivergenceReconcileContractTests : IDisposable
             _ => "未接入 AI 检查",
         }, sync.Message);
         Assert.Equal(local, await GitOut(Project, "rev-parse", "HEAD"));
-        Assert.Equal(remote, await GitOut(Remote, "rev-parse", "refs/heads/main"));
+        Assert.Equal(remote, await GitOut(Remote, "--git-dir", Remote, "rev-parse", "refs/heads/main"));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public sealed class DivergenceReconcileContractTests : IDisposable
         Assert.Contains("分叉已自动收口", push.Message);
         Assert.Single(advisor.Calls);
         Assert.Equal(await GitOut(Project, "rev-parse", "HEAD"),
-            await GitOut(Remote, "rev-parse", "refs/heads/main"));
+            await GitOut(Remote, "--git-dir", Remote, "rev-parse", "refs/heads/main"));
     }
 
     [Fact]

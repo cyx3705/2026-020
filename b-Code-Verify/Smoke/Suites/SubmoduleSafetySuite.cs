@@ -56,7 +56,7 @@ internal static class SubmoduleSafetySuite
 
             var push = await service.PushAsync(parentBranch);
             True(push.Success && push.ParentPushed, $"dirty nested tree does not block push: {push.Message}");
-            Equal(Sha(parent), RefSha(parentRemote, "main"), "push updates the project remote");
+            Equal(Sha(parent), BareRefSha(parentRemote, "main"), "push updates the project remote");
 
             var registry = new TestRegistrar();
             ProjectCommands.RegisterAll(registry, service, null!);

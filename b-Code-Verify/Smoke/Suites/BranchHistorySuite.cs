@@ -126,7 +126,7 @@ internal static class BranchHistorySuite
             True(reset.Success && reset.Changed, $"local hard reset: {reset.Message}");
             Equal(childThreeSha, Sha(await GitRunner.RunAsync(child, ["rev-parse", "HEAD"])),
                 "hard reset moved local head");
-            Equal(childTwoSha, Sha(await GitRunner.RunAsync(remote, ["rev-parse", "refs/heads/main"])),
+            Equal(childTwoSha, BareRefSha(remote, "main"),
                 "hard reset did not touch remote");
 
             var staleLocalConfirmation = await service.ForcePushAsync(
@@ -135,7 +135,7 @@ internal static class BranchHistorySuite
                 "force push rejects local head changed after confirmation");
             var forcePush = await service.ForcePushAsync(childBranch);
             True(forcePush.Success, $"lease force push succeeded: {forcePush.Message}");
-            Equal(childThreeSha, Sha(await GitRunner.RunAsync(remote, ["rev-parse", "refs/heads/main"])),
+            Equal(childThreeSha, BareRefSha(remote, "main"),
                 "force-with-lease updated remote");
             var protectedForcePush = await service.ForcePushAsync(baseBranch);
             True(!protectedForcePush.Success && protectedForcePush.Message.Contains("受保护"),

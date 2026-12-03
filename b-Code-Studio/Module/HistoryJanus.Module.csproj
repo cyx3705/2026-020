@@ -1,9 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <Import Project="..\JanusVersion.props" />
 
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>HistoryJanus</AssemblyName>
@@ -22,15 +21,11 @@
   </ItemGroup>
 
   <!-- The module is UI-framework agnostic. Aurora pulls the serialized page
-       description through janus.ui.describe and owns all WPF construction. -->
+       description through janus.ui.describe and renders it in the browser. -->
   <ItemGroup>
     <Compile Include="..\StudioBusinessComposition.cs" Link="StudioBusinessComposition.cs" />
     <Compile Include="..\Git\**\*.cs" Link="Git\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\GitHub\**\*.cs" Link="GitHub\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\Views\**\*.cs"
-             Link="Views\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Page Include="..\Views\**\*.xaml"
-          Link="Views\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

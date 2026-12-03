@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <!-- 单一多套件宿主；公共属性（TFM 之外）见解决方案根 Directory.Build.props。 -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -16,5 +16,10 @@
       <HintPath>$(HistoryVulcanHostRoot)\HistoryVulcan.Core.dll</HintPath>
     </Reference>
     <ProjectReference Include="..\..\b-Code-Studio\Module\HistoryJanus.Module.csproj" />
+  </ItemGroup>
+  <!-- Historic desktop view regressions compile their legacy views here only. The shipped module uses Aurora pages. -->
+  <ItemGroup>
+    <Compile Include="..\..\b-Code-Studio\Views\**\*.cs" Link="LegacyViews\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Page Include="..\..\b-Code-Studio\Views\**\*.xaml" Link="LegacyViews\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

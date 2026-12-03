@@ -248,7 +248,7 @@ internal static class GitHubSuite
         Equal("public", report.RemoteVisibility, "push report records the visibility");
         Equal(1, provisioner.Calls.Count, "provisioner is asked exactly once");
         Equal("2026-234", provisioner.Calls[0], "provisioner receives the project number");
-        Equal(FirstLine(Run(project, ["rev-parse", "HEAD"])), RefSha(remote, "main"),
+        Equal(FirstLine(Run(project, ["rev-parse", "HEAD"])), BareRefSha(remote, "main"),
             "the newly created remote receives the branch");
         Contains(report.Message, "已新建远端仓库", "message names the new repository");
         Equal("main", FirstLine(Run(project, ["rev-parse", "--abbrev-ref", "main@{upstream}"]))

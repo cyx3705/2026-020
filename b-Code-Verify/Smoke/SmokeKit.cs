@@ -101,8 +101,8 @@ internal static class SmokeKit
     public static string Sha(string repository)
         => FirstLine(Run(repository, ["rev-parse", "HEAD"]));
 
-    public static string RefSha(string repository, string branch)
-        => FirstLine(Run(repository, ["rev-parse", $"refs/heads/{branch}"]));
+    public static string BareRefSha(string repository, string branch)
+        => FirstLine(Run(repository, ["--git-dir", repository, "rev-parse", $"refs/heads/{branch}"]));
 
     public static string GitlinkSha(string repository, string relativePath)
         => FirstLine(Run(repository, ["rev-parse", $"HEAD:{relativePath}"]));

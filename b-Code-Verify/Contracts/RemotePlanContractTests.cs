@@ -84,7 +84,7 @@ public sealed class RemotePlanContractTests : IDisposable
         Assert.Equal("chosen-owner/custom-repository", Assert.Single(provisioner.Targets));
         Assert.Equal(ssh, await Git(project, "config", "--get", "remote.origin.url"));
         Assert.Equal(ssh, pushed.RemoteUrl);
-        Assert.Equal(await Git(project, "rev-parse", "HEAD"), await Git(remote, "rev-parse", "refs/heads/main"));
+        Assert.Equal(await Git(project, "rev-parse", "HEAD"), await Git(remote, "--git-dir", remote, "rev-parse", "refs/heads/main"));
         Assert.False((await GitRunner.RunAsync(project, ["config", "--get", ProjectService.KeyPlannedRemote])).Success);
         // 即使残留旧建议，已有 origin 也不再进入建仓路径。
         await Git(project, "config", ProjectService.KeyPlannedRemote, "https://github.com/wrong/project");

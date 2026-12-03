@@ -48,7 +48,7 @@ internal static class RepositoryTargetsSuite
             Equal(CommitOutcome.Success, parentCommit.Outcome, $"parent commit: {parentCommit.Message}");
             var parentPush = await service.PushAsync(parentBranch);
             True(parentPush.Success && parentPush.ParentPushed, $"parent push: {parentPush.Message}");
-            Equal(Sha(parent), RefSha(parentRemote, "main"), "parent push updates the project remote");
+            Equal(Sha(parent), BareRefSha(parentRemote, "main"), "parent push updates the project remote");
 
             await File.WriteAllTextAsync(Path.Combine(noChild, "note.txt"), "other project\n");
             var all = await service.CommitAllAsync("全部项目", null);
