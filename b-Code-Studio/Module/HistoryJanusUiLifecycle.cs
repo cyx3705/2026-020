@@ -42,7 +42,9 @@ internal static partial class HistoryJanusUiCommands
                 new ParameterSpec { Name = "name", Description = "已登记项目的工作树名称，例如 2026-020-HistoryJanus", Required = true, Position = 0 },
                 new ParameterSpec { Name = "action", Description = "状态单元格上的动作：提交 / 推送 / 同步 / 拉取 / 归档 / 刷新；除「刷新」外必须等于该项目当前应执行的动作", Required = true, Position = 1, AllowedValues = ["提交", "推送", "同步", "拉取", "归档", "刷新"] },
                 new ParameterSpec { Name = "msg", Description = "提交描述；省略时弹窗输入" },
+                ProjectCommands.ConfirmationRequestParameter,
             ],
+            Annotations = new Dictionary<string, string> { ["maskedInputParameters"] = ProjectCommands.ConfirmationRequestParameter.Name },
             Handler = context => ProjectActionAsync(context, bus, business),
         });
         registry.Register(new CommandDescriptor
@@ -103,6 +105,9 @@ internal static partial class HistoryJanusUiCommands
                 _ => "",
             };
             if (command.Length == 0) return CommandResult.Fail($"未知项目状态动作: {action}");
+            var confirmationParameter = ProjectCommands.ConfirmationRequestParameter.Name;
+            if (action == "归档" && context.GetString(confirmationParameter) is { Length: > 0 } request)
+                command += $" {confirmationParameter}={Quote(request)}";
             return await bus.ExecuteAsync(command, context.Source, context.Cancellation);
         }
         finally

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using HistoryVulcan.Core.Commands;
 
 namespace HistoryJanus.Git;
@@ -42,13 +43,19 @@ public static partial class ProjectCommands
         CommandClass = "proj",
         Summary = "复核远端一致后只保留直属 z/Z 文件夹并移除本地工作树",
         Example = "janus.proj.archive name=2026-018-MyAPI",
-        Parameters = [ProjectNameParameter()],
+        Parameters = [ProjectNameParameter(), ConfirmationRequestParameter],
         Level = CommandLevel.Ask,
+        Annotations = new Dictionary<string, string> { ["maskedInputParameters"] = ConfirmationRequestParameter.Name },
         ConfirmPrompt = ctx =>
         {
             var name = ctx.RequireString("name").Trim();
-            return projects.IsProtected(name) ? null
-                : $"确定归档项目 {name} 吗？\n\n将重新 fetch 并验证本地/远端一致，随后只保留项目根下直属 z/Z 文件夹。";
+            if (projects.IsProtected(name)) return null;
+            var prompt = $"确定归档项目 {name} 吗？\n\n将重新 fetch 并验证本地/远端一致，随后只保留项目根下直属 z/Z 文件夹。";
+            var request = ctx.GetString(ConfirmationRequestParameter.Name);
+            if (request is not { Length: 64 } || !request.All(char.IsAsciiHexDigit)) return prompt;
+            // The digest can cross the confirmation callback without logging the request value.
+            var digest = Convert.ToHexString(SHA256.HashData(Convert.FromHexString(request)));
+            return $"{prompt}\n[confirmationrequest={digest}]";
         },
         Handler = async ctx =>
         {
@@ -73,6 +80,12 @@ public static partial class ProjectCommands
             history.Record(name, "pull", result.Message, result.Success ? "成功" : "失败");
             return result.Success ? CommandResult.Ok(result.Message) : CommandResult.Fail(result.Message);
         },
+    };
+
+    internal static ParameterSpec ConfirmationRequestParameter { get; } = new()
+    {
+        Name = "confirmationrequest",
+        Description = "客户端自动绑定确认会话时填写的请求值，省略时沿用宿主确认",
     };
 
     private static ParameterSpec ProjectNameParameter() => new()
