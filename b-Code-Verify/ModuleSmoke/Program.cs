@@ -69,7 +69,7 @@ foreach (var name in new[] { "janus.ui.describe", "janus.ui.actions", "janus.ui.
     }
 }
 
-foreach (var name in new[] { "janus.ui.refreshprojects", "janus.ui.projectaction", "janus.ui.openmeta", "janus.ui.opensection", "janus.ui.branchop" })
+foreach (var name in new[] { "janus.ui.refreshprojects", "janus.ui.openmeta", "janus.ui.opensection", "janus.ui.branchop" })
 {
     if (!rows.TryGetValue(name, out var row)
         || row.GetProperty("readonly").GetBoolean()
@@ -77,6 +77,13 @@ foreach (var name in new[] { "janus.ui.refreshprojects", "janus.ui.projectaction
     {
         throw new InvalidOperationException($"local UI command contract is invalid: {name}");
     }
+}
+
+if (!rows.TryGetValue("janus.proj.action", out var projectAction)
+    || projectAction.GetProperty("readonly").GetBoolean()
+    || (projectAction.TryGetProperty("hiddenReason", out var hidden) && hidden.ValueKind != JsonValueKind.Null))
+{
+    throw new InvalidOperationException("project lifecycle must be a normal write command on the owning node");
 }
 
 string[] pageIds;

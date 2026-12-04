@@ -47,6 +47,9 @@ public sealed class ProjectLifecycleContractTests : IDisposable
         var bus = new TestCommandBus(registry);
         var composition = new StudioBusinessComposition(service, null!, null!, null!, null!, null!, null!, null!);
         HistoryJanusUiCommands.Register(registry, bus, "test", () => composition);
+        var action = Assert.Single(registry.All(), item => item.Name == "janus.proj.action");
+        Assert.Null(action.HiddenReason);
+        Assert.False(action.Readonly);
         var lists = 0;
         registry.Register(new CommandDescriptor
         {
@@ -96,7 +99,7 @@ public sealed class ProjectLifecycleContractTests : IDisposable
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.SetValue(null, null);
         }
         CommandResult result;
-        try { result = await bus.ExecuteAsync($"janus.ui.projectaction name={name} action=推送", "UI").WaitAsync(TimeSpan.FromSeconds(5)); }
+        try { result = await bus.ExecuteAsync($"janus.proj.action name={name} action=推送", "UI").WaitAsync(TimeSpan.FromSeconds(5)); }
         finally { refreshReply.TrySetResult(); }
         Assert.Equal(succeeds, result.Success);
         if (!succeeds) Assert.Contains("test push failure", result.Message);

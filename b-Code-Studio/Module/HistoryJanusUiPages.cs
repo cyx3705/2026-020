@@ -525,7 +525,8 @@ internal static partial class HistoryJanusUiCommands
             {
                 id = "janus.projects.refresh",
                 title = "刷新",
-                command = "janus.ui.refreshprojects",
+                command = "janus.ui.data",
+                args = new Dictionary<string, string> { ["view"] = "projects", ["refresh"] = "true" },
                 summary = "查询远端并刷新项目总览",
             },
             new
@@ -548,7 +549,7 @@ internal static partial class HistoryJanusUiCommands
             {
                 id = "janus.project.action",
                 title = "项目状态操作",
-                command = "janus.ui.projectaction",
+                command = "janus.proj.action",
                 args = new Dictionary<string, string>
                 {
                     ["name"] = "{name}",
@@ -590,7 +591,7 @@ internal static partial class HistoryJanusUiCommands
             {
                 id = "janus.project.commit",
                 title = "提交当前项目",
-                command = "janus.ui.projectaction",
+                command = "janus.proj.action",
                 args = new Dictionary<string, string>
                 {
                     ["action"] = "提交",
@@ -602,7 +603,7 @@ internal static partial class HistoryJanusUiCommands
             {
                 id = "janus.project.push",
                 title = "推送当前项目",
-                command = "janus.ui.projectaction",
+                command = "janus.proj.action",
                 args = new Dictionary<string, string>
                 {
                     ["action"] = "推送",

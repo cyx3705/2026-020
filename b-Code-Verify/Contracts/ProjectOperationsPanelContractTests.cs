@@ -177,7 +177,7 @@ public sealed partial class ProjectOperationsPanelContractTests
     public void CommitAndPushActOnTheSelectedProject()
     {
         var commit = Action("janus.project.commit");
-        Assert.Equal("janus.ui.projectaction", commit.GetProperty("command").GetString());
+        Assert.Equal("janus.proj.action", commit.GetProperty("command").GetString());
         Assert.Equal("提交", commit.GetProperty("args").GetProperty("action").GetString());
         Assert.Equal(
             "{selection." + Channel + ".name}",
@@ -185,7 +185,7 @@ public sealed partial class ProjectOperationsPanelContractTests
         Assert.False(commit.GetProperty("args").TryGetProperty("msg", out _));
 
         var push = Action("janus.project.push");
-        Assert.Equal("janus.ui.projectaction", push.GetProperty("command").GetString());
+        Assert.Equal("janus.proj.action", push.GetProperty("command").GetString());
         Assert.Equal("推送", push.GetProperty("args").GetProperty("action").GetString());
         Assert.Equal(
             "{selection." + Channel + ".name}",
@@ -293,6 +293,11 @@ public sealed partial class ProjectOperationsPanelContractTests
         Assert.Equal("刷新", refresh.GetProperty("text").GetString());
         Assert.Equal("refresh-cw", refresh.GetProperty("icon").GetString());
         Assert.Equal("janus.projects.refresh", refresh.GetProperty("action").GetString());
+        var refreshAction = Action("janus.projects.refresh");
+        Assert.Equal("janus.ui.data", refreshAction.GetProperty("command").GetString());
+        var refreshArgs = refreshAction.GetProperty("args");
+        Assert.Equal("projects", refreshArgs.GetProperty("view").GetString());
+        Assert.Equal("true", refreshArgs.GetProperty("refresh").GetString());
 
         var query = widgets[1];
         Assert.Equal("搜索", query.GetProperty("label").GetString());
@@ -317,7 +322,7 @@ public sealed partial class ProjectOperationsPanelContractTests
             sort.GetProperty("options").EnumerateArray().Select(item => item.GetString()));
 
         // 表格按通道取数：通道一变 Aurora 就重取，过滤不必自己写刷新。
-        // refresh 不在参数里——它由「刷新」按钮显式立旗，见 janus.ui.refreshprojects。
+        // 只有显式刷新动作带 refresh，切换搜索、年份或排列只重取缓存。
         var table = children.Single(node => node.GetProperty("type").GetString() == "table");
         var args = table.GetProperty("dataSource").GetProperty("args");
         Assert.Equal("{selection.janus.overview.query.value}", args.GetProperty("query").GetString());

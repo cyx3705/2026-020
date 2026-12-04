@@ -32,12 +32,11 @@ internal static partial class HistoryJanusUiCommands
         });
         registry.Register(new CommandDescriptor
         {
-            Name = "janus.ui.projectaction",
+            Name = "janus.proj.action",
             Domain = Domain,
-            CommandClass = "ui",
-            Summary = "执行项目总览状态单元格对应动作",
-            Example = "janus.ui.projectaction 2026-020-HistoryJanus 刷新",
-            HiddenReason = "本机界面动作，不进入 MCP",
+            CommandClass = "proj",
+            Summary = "按重新核对的项目状态执行对应操作",
+            Example = "janus.proj.action 2026-020-HistoryJanus 刷新",
             Parameters =
             [
                 new ParameterSpec { Name = "name", Description = "已登记项目的工作树名称，例如 2026-020-HistoryJanus", Required = true, Position = 0 },
